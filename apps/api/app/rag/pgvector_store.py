@@ -7,6 +7,7 @@ from collections.abc import Sequence
 
 import numpy as np
 
+from ..config import pg_connect_timeout_s
 from .chunker import Chunk
 from .embed import Embedder
 from .store import Hit
@@ -40,7 +41,7 @@ class PgVectorStore:
         from pgvector.psycopg import register_vector
 
         self.embedder = embedder
-        self.conn = psycopg.connect(dsn, autocommit=True, connect_timeout=5)
+        self.conn = psycopg.connect(dsn, autocommit=True, connect_timeout=pg_connect_timeout_s())
         self.conn.execute("create extension if not exists vector")
         register_vector(self.conn)
 

@@ -3,7 +3,7 @@
 A first-person recording script. Loom's free plan caps videos at **5 minutes**. This is written to land between **4:00 and 4:30** at a normal pace (about 140–150 words/minute). The mock-mode path is **about 4:15**.
 
 **Before you hit record**
-- Start the app (`scripts/demo.sh` locally, or the live URL once it's up). Do a dry run of every click, then **New session** so the recording starts clean.
+- Start the app from the live demo (https://blkdmnd-support-agent-git-doc-bb4819-blkdmnds-projects-c3c9a4c0.vercel.app) or locally with `scripts/demo.sh`. Do a dry run of every click, then **New session** so the recording starts clean.
 - Grant the browser microphone permission beforehand, so the prompt doesn't eat time.
 - The header pill tells you the mode: `API up · mock` or `API up · gemini`.
 - Lines marked **[MOCK]** and **[GEMINI]** are alternatives. Say only the one that matches the pill. If a Gemini beat can't run, use the mock line. Don't invent a result.
@@ -77,6 +77,8 @@ If I talk over it… it stops. That's barge-in on both ends: the browser cuts pl
 
 **Say:**
 The web app is Next.js: chat over server-sent events, voice over a WebSocket, and this drawer. The backend is FastAPI. A LangGraph loop plans, acts, then answers, asks, or escalates. The planner is swappable — rules in mock mode, Gemini function calling in real mode. Safety rules live in code, not the prompt: policy before answering, no refund without a verified identity, a six-step cap, PINs always redacted. Voice goes through our server so the key stays off the browser and voice can share tools and memory with chat.
+
+The stack is the one I already work in day to day: GitHub for the repo, Vercel for the web app, Supabase for Postgres and pgvector, Gemini for the models, and my own agent workflow for building. This project plugged into that setup rather than needing anything new. I'm not claiming it has run in production for any length of time or had real users; it's a demo with fictional data.
 
 ---
 
