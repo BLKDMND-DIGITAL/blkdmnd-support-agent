@@ -39,7 +39,7 @@ Environment:
 | `SESSION_BACKEND` | `postgres` | |
 | `TRUST_PROXY` | `true` | So rate limits key on the real client IP. |
 | `ALLOWED_ORIGINS` | `https://<vercel-domain>` | Set after step 2, then apply it. Until then, the API will reject browser calls from Vercel. |
-| `SIMILARITY_THRESHOLD` | `0.72` | Used only in Gemini mode. Mock mode uses `0.10` automatically. Re-tune after a real ingest. |
+| `SIMILARITY_THRESHOLD` | `0.55` | Used only in Gemini mode. Mock mode uses `0.10` automatically. 0.55 was measured on a local Gemini embedding eval; re-tune after a hosted ingest if scores shift. |
 | `RATE_LIMIT_PER_MIN` | `20` | |
 | `TOOL_LATENCY_MS` | `0` | |
 
@@ -60,5 +60,5 @@ Wait for the first deploy. Free instances can take a few minutes, and they sleep
 1. From `apps/api`: `python -m scripts.smoke_remote https://<render-service>.onrender.com`. A cold start can take about a minute; the script allows for that.
 2. Open the Vercel URL. Confirm the header pill: `API up · mock` or `API up · gemini`.
 3. Walk [`DEMO.md`](DEMO.md) / [`LOOM_SCRIPT.md`](LOOM_SCRIPT.md) by hand. Voice needs a real microphone.
-4. If Gemini is on, re-tune the bar: `python -m scripts.eval_guardrails`, then set `SIMILARITY_THRESHOLD` on Render to the measured value. The 0.72 in `render.yaml` is a starting point only.
+4. If Gemini is on, run `python -m scripts.eval_guardrails` after a hosted ingest and set `SIMILARITY_THRESHOLD` on Render to the measured value if it differs from the 0.55 default in `render.yaml`.
 5. Optional, during a demo window: set the GitHub repo variable `API_URL` to the Render origin and run the `keep-warm` workflow manually (or uncomment its schedule). Don't leave a schedule running indefinitely on a free account.

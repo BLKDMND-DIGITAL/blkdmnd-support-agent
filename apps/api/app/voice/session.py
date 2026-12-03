@@ -176,8 +176,13 @@ class GeminiLiveSession(VoiceBase):
 
     async def start(self) -> None:
         from google import genai
+        from google.genai import types
 
-        client = genai.Client(api_key=self.settings.gemini_api_key)
+        # Live websockets are served on v1alpha/v1beta only; a default v1 client 404s.
+        client = genai.Client(
+            api_key=self.settings.gemini_api_key,
+            http_options=types.HttpOptions(api_version="v1alpha"),
+        )
         self._cm = client.aio.live.connect(model=self.settings.gemini_live_model, config=self._config())
         self.session = await self._cm.__aenter__()
         self.recv_task = asyncio.create_task(self._receive())

@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     database_url: str | None = None
     vector_backend: str = "memory"
     session_backend: str = "memory"   # memory | postgres
-    similarity_threshold: float = 0.72
+    similarity_threshold: float = 0.55
     # Keyless hashing embedder has a different score scale; tuned on tests/test_rag.py fixtures.
     mock_similarity_threshold: float = 0.10
     allowed_origins: str = "http://localhost:3000"

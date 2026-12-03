@@ -84,15 +84,17 @@ Production touches:
 
 ## What's verified, and what isn't
 
-All numbers come from local runs on this code, in **mock mode**.
+Mock-mode numbers below are from local runs with no API key. The Gemini rows were measured locally against the live API, with an in-memory vector store (not the hosted database).
 
 | Area | Result |
 |---|---|
-| API: agent graph, tools, guardrails, memory, rate limits, timeouts, faults, voice protocol | ✅ **56 pytest tests pass**, including pgvector against an embedded Postgres + pgvector 0.6.2 |
+| API: agent graph, tools, guardrails, memory, rate limits, timeouts, faults, voice protocol | ✅ **61 pytest tests pass**, including pgvector against an embedded Postgres + pgvector 0.6.2 |
 | Web unit tests: SSE parser, state, metrics, audio | ✅ **6 pass** |
 | End-to-end in headless Chrome with a fake microphone: refund chain, drawer latency, off-topic escalation, tool-failure banner, voice reusing the chat identity, barge-in, no page errors | ✅ **8/8 checks pass** |
 | Guardrail threshold, tuned on a 20-question labeled set (11 in-scope, 9 out-of-scope) | At τ = 0.10, **91% of in-scope answered, 100% of out-of-scope escalated**. ⚠️ This uses the *offline hashing embedder*. It's a mock-mode result, not a claim about real embeddings |
-| Gemini planner, Gemini embeddings, LLM judge, Gemini Live voice | ⚠️ **Untested against the real API.** Written and type-checked, and the Live config is validated offline. No API key has been used. The real-embedding threshold (start: 0.72) must be re-tuned with `python -m scripts.eval_guardrails` |
+| Gemini embeddings + similarity threshold | ✅ Same 20-question set, real `gemini-embedding-001` (768-d) vectors in a local in-memory index. At **τ = 0.55**: precision 100%, recall 100%, out-of-scope escalated 100%. In-scope similarities were 0.60–0.74; out-of-scope 0.40–0.46. A 0.72 bar was too high on this set (it would have answered only about 36% of in-scope questions). Re-measure with `python -m scripts.eval_guardrails` if the corpus or embedder changes. |
+| Gemini planner, tools, LLM judge | ✅ Local SSE smokes against the live API (`local_build`). Primary `gemini-3.6-flash` returned 503/429 (high demand / rate limits); the existing fallback `gemini-3.5-flash-lite` answered, with `degraded=true`. Refund chain: verified identity, policy retrieval above 0.55, $25 refund approved (Pro limit $50), LLM judge supported. An out-of-scope sports question escalated immediately. A Pro-plan policy question was judged supported. |
+| Gemini Live voice | ✅ Local `/ws/voice` reached `ready` in `gemini-live` mode (`gemini-2.5-flash-native-audio-preview-12-2025`). A text turn called the shared support agent, the judge supported the Pro-plan answer, and native audio plus a transcript streamed back. Live websockets need API version `v1alpha` or `v1beta` (v1 returns 404). Microphone barge-in against Live was not re-tested in this run. |
 | Deployment (Render / Vercel / Supabase) | ⚠️ Configured (`render.yaml`, [`docs/DEPLOY.md`](docs/DEPLOY.md)), **not deployed** |
 | Speech in mock mode | ⚠️ Speech-to-text and text-to-speech are **stubs**, labeled in the UI. Audio streaming, voice-activity detection and barge-in are real |
 

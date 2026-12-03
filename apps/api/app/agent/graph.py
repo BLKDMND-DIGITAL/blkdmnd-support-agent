@@ -167,7 +167,8 @@ async def respond(state: AgentState, config: RunnableConfig) -> AgentState:
     d.trace.add_tokens(res.input_tokens, res.output_tokens)
     span.finish(model=res.model, degraded=res.degraded, attempts=res.attempts, prompt=prompt[:3000])
     _emit("status", label="Checking answer against policy...")
-    g = await grounding_check(res.text, hits, d.llm, d.trace, use_judge=d.use_judge)
+    g = await grounding_check(res.text, hits, d.llm, d.trace, use_judge=d.use_judge,
+                              tool_outcomes=outcomes)
     top = hits[0].score if hits else 0.0
     _emit("guardrail", check="grounding", ok=g.ok, score=g.score, reason=g.reason,
           confidence=confidence(top / max(d.threshold, 1e-6) if d.threshold < 1 else top, g.score),

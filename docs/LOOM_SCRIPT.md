@@ -84,7 +84,7 @@ The web app is Next.js: chat over server-sent events, voice over a WebSocket, an
 **On screen:** the README *What's verified* table, or the escalation turn in the drawer.
 
 **Say:**
-Two layers, then a judge: a similarity bar on retrieval, then a grounding check that the answer is supported by the documents we found. In Gemini mode, an LLM judge also runs. I measured the bar on 20 labeled questions, 11 in-scope and 9 out-of-scope. In mock mode, with the offline hashing embedder, 0.10 answers 91 percent of in-scope questions and escalates 100 percent of the out-of-scope ones. That's mock mode only. The Gemini bar starts at 0.72 and has to be re-measured on real embeddings.
+Two layers, then a judge: a similarity bar on retrieval, then a grounding check that the answer is supported by the documents we found. In Gemini mode, an LLM judge also runs. I measured the bar on 20 labeled questions, 11 in-scope and 9 out-of-scope. In mock mode, with the offline hashing embedder, 0.10 answers 91 percent of in-scope questions and escalates 100 percent of the out-of-scope ones. That's mock mode only. On real Gemini embeddings I set the bar at 0.55: 100 percent precision, 100 percent recall, and 100 percent of out-of-scope questions escalated on that same 20-question set.
 
 ---
 
@@ -92,7 +92,7 @@ Two layers, then a judge: a similarity bar on retrieval, then a grounding check 
 **On screen:** the same *What's verified* table. Don't start a new test run on camera.
 
 **Say:**
-Production-wise: timeouts, retries, a circuit breaker, a fallback model, rate limits, and a per-turn time limit. Locally, in mock mode: 56 API tests pass, including pgvector against embedded Postgres; 6 web unit tests pass; and 8 of 8 end-to-end checks pass in headless Chrome — this refund chain, the drawer, escalation, the failure banner, shared memory, and barge-in.
+Production-wise: timeouts, retries, a circuit breaker, a fallback model, rate limits, and a per-turn time limit. Locally, in mock mode: 61 API tests pass, including pgvector against embedded Postgres; 6 web unit tests pass; and 8 of 8 end-to-end checks pass in headless Chrome — this refund chain, the drawer, escalation, the failure banner, shared memory, and barge-in. Against live Gemini I also confirmed the refund chain, an out-of-scope escalation, a grounded policy answer, and a Gemini Live voice turn. When the primary model was busy, the fallback answered and the UI marked the turn as degraded.
 
 **[GEMINI]** Those automated counts are from mock mode. The Gemini paths are written and type-checked, and what you just watched is the live check.
 

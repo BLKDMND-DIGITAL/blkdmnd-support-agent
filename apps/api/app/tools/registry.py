@@ -58,6 +58,29 @@ class EscalationArgs(BaseModel):
     priority: Literal["low", "normal", "high"] = "normal"
 
 
+
+def _gemini_schema(node: Any) -> Any:
+    """Strip JSON Schema keywords the Gemini SDK Schema model rejects (e.g. exclusiveMinimum).
+
+    Pydantic emits exclusiveMinimum/exclusiveMaximum from Field(gt=...)/Field(lt=...). The Gemini
+    function-declaration schema only allows inclusive minimum/maximum, so we fold those across.
+    Tool-arg validation still uses the original Pydantic models.
+    """
+    if isinstance(node, list):
+        return [_gemini_schema(x) for x in node]
+    if not isinstance(node, dict):
+        return node
+    excl_min = node.get("exclusiveMinimum")
+    excl_max = node.get("exclusiveMaximum")
+    out: dict[str, Any] = {k: _gemini_schema(v) for k, v in node.items()
+                           if k not in {"exclusiveMinimum", "exclusiveMaximum"}}
+    if excl_min is not None and "minimum" not in out and not isinstance(excl_min, bool):
+        out["minimum"] = excl_min
+    if excl_max is not None and "maximum" not in out and not isinstance(excl_max, bool):
+        out["maximum"] = excl_max
+    return out
+
+
 Handler = Callable[[ToolContext, Any], Awaitable[dict[str, Any]]]
 
 
@@ -73,7 +96,8 @@ class ToolSpec:
         """Gemini function declaration (OpenAPI-style JSON schema)."""
         schema = self.args.model_json_schema()
         schema.pop("title", None)
-        return {"name": self.name, "description": self.description, "parameters": schema}
+        return {"name": self.name, "description": self.description,
+                "parameters": _gemini_schema(schema)}
 
 
 class ToolError(Exception):

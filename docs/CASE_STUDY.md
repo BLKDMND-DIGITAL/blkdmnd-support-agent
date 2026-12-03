@@ -27,19 +27,19 @@ The confidence bar was measured, not guessed, on a labeled set of 20 questions (
 
 In **mock mode**, with the offline hashing embedder, a threshold of **0.10** answers **91%** of in-scope questions and escalates **100%** of out-of-scope ones. That is a mock-mode result only. It is not a claim about real Gemini embeddings.
 
-In Gemini mode, the starting threshold is **0.72**, and an LLM judge also runs. That bar has to be re-measured with `python -m scripts.eval_guardrails` once a key is in place.
+In Gemini mode, the threshold is **0.55**, measured on the same 20-question set with real Gemini embeddings: precision 100%, recall 100%, out-of-scope escalated 100%. An LLM judge also runs, and it is given both the retrieved policy text and any tool outcomes (for example an approved refund) so a correct tool-backed answer is not rejected. Re-measure with `python -m scripts.eval_guardrails` if the corpus or embedder changes.
 
-A second layer checks that the answer is actually supported by the retrieved policy text. Low confidence creates a structured escalation ticket instead of a made-up answer.
+A second layer checks that the answer is actually supported by the retrieved policy text or those tool outcomes. Low confidence creates a structured escalation ticket instead of a made-up answer.
 
 ## What's verified, and what isn't
 
-All of these counts come from local runs in mock mode:
+Mock-mode counts from local runs with no API key:
 
-- **56** API tests pass, including pgvector against an embedded Postgres
+- **61** API tests pass, including pgvector against an embedded Postgres
 - **6** web unit tests pass
 - **8/8** headless-Chrome end-to-end checks pass (refund chain, drawer latency, off-topic escalation, tool-failure banner, voice reusing chat identity, barge-in, no page errors)
 
-The Gemini planner, embeddings, LLM judge and Gemini Live voice are written and type-checked. They have **not** been exercised against the live API. Speech-to-text and text-to-speech in mock mode are stubs, labeled in the UI; the audio stream, voice-activity detection and barge-in are real.
+The Gemini embeddings, planner, LLM judge, and Gemini Live voice have also been exercised locally against the live API (see the README table). Primary `gemini-3.6-flash` was often unavailable (503/429); the fallback `gemini-3.5-flash-lite` answered in degraded mode. Speech-to-text and text-to-speech in mock mode are stubs, labeled in the UI; the audio stream, voice-activity detection and barge-in are real.
 
 ## Try it
 

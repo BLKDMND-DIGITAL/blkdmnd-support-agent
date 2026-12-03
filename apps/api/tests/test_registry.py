@@ -45,3 +45,16 @@ def test_escalation_never_fails_even_with_failure_injection() -> None:
     res = asyncio.run(run_tool("create_escalation_ticket", {"summary": "s", "reason": "r"},
                                _ctx(failure_rate=1.0), Trace()))
     assert res["ticket_id"].startswith("ESC-")
+
+
+def test_declarations_accepted_by_gemini_sdk() -> None:
+    """The SDK Schema model rejects some JSON Schema keywords (e.g. exclusiveMinimum from Field(gt=0))."""
+    from google.genai import types
+
+    decls = [t.declaration() for t in TOOLS.values()]
+    refund = next(d for d in decls if d["name"] == "issue_refund")
+    amount = refund["parameters"]["properties"]["amount_usd"]
+    assert "exclusiveMinimum" not in amount
+    assert amount.get("minimum") == 0
+    assert amount.get("maximum") == 10000
+    types.Tool(function_declarations=decls)

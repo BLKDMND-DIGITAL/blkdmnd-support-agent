@@ -28,6 +28,9 @@ class GeminiLLM:
             if e.code == 429:
                 raise RateLimited(str(e)) from e
             raise LLMError(f"gemini error {e.code}") from e
+        except Exception as e:
+            # e.g. SDK schema ValidationError on tool declarations
+            raise LLMError(f"gemini client error: {type(e).__name__}") from e
         usage = r.usage_metadata
         calls = [ToolCall(fc.name or "", dict(fc.args or {})) for fc in (r.function_calls or [])]
         return LLMResult(

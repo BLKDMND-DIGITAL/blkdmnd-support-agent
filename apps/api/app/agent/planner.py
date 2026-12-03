@@ -101,7 +101,25 @@ enough information has been gathered to answer.
 Rules: verify identity (verify_identity) before discussing billing or taking any account action;
 always retrieve policy (get_policy_by_tier, using the verified tier) before answering; only call
 issue_refund for an explicit refund request with an amount; call create_escalation_ticket if the
-customer asks for a human or the request is out of scope. Never invent customer IDs or PINs."""
+customer asks for a human or the request is out of scope. Never invent customer IDs or PINs.
+Do not re-call a tool that already succeeded this turn; after a successful issue_refund or
+update_account, reply READY so the customer-facing answer can be drafted. Stay within a tight
+step budget."""
+
+
+
+def _fill_identity_args(args: dict[str, Any], v: PlanView) -> dict[str, Any]:
+    """Overwrite verify_identity credentials from the raw message or session, not the model."""
+    out = dict(args)
+    if (m := ID_RE.search(v.message)):
+        out["customer_id"] = m.group(1).upper()
+    elif v.session_ctx.get("customer_id"):
+        out["customer_id"] = v.session_ctx["customer_id"]
+    if (m := PIN_RE.search(v.message)):
+        out["pin"] = m.group(1)
+    elif v.session_ctx.get("pin"):
+        out["pin"] = v.session_ctx["pin"]
+    return out
 
 
 class GeminiPlanner:
@@ -118,14 +136,16 @@ class GeminiPlanner:
         tokens = (res.input_tokens, res.output_tokens)
         if res.tool_calls:
             call = res.tool_calls[0]
-            if call.name == "verify_identity" and not re.fullmatch(r"\d{4}", str(call.args.get("pin", ""))):
-                # The model only ever sees "pin ****"; the real PIN is filled in server-side.
-                m = PIN_RE.search(v.message)
-                pin = m.group(1) if m else v.session_ctx.get("pin")
-                if pin:
-                    call.args["pin"] = pin
+            if call.name == "verify_identity":
+                # The model only ever sees "pin ****", so never trust a PIN or ID it invents.
+                call.args = _fill_identity_args(call.args, v)
             if call.name == "create_escalation_ticket":
                 return Decision("escalate", reason=str(call.args.get("reason", "model escalated")),
                                 tokens=tokens, degraded=res.degraded)
+            # Lite / degraded models sometimes re-retrieve policy until the step cap fires
+            # after a successful refund. Collapse a repeat of an already-successful tool
+            # into READY so the graph can draft the answer.
+            if any(d["name"] == call.name and "result" in d for d in v.done):
+                return Decision("respond", tokens=tokens, degraded=res.degraded)
             return Decision("tool", call, tokens=tokens, degraded=res.degraded)
         return Decision("respond", tokens=tokens, degraded=res.degraded)

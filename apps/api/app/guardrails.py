@@ -2,7 +2,7 @@
 
 1. Retrieval gate: top cosine similarity of the retrieved policy chunks must clear a threshold.
 2. Grounding check on the drafted answer:
-   a. lexical support: share of the answer's content words found in the retrieved chunks
+   a. lexical support: share of the answer's content words found in the retrieved chunks or tool outcomes
    b. LLM judge (real Gemini mode only): "is every claim supported by CONTEXT?" -> SUPPORTED/UNSUPPORTED
    In mock mode the judge is skipped and reported as such (no fake verdicts).
 
@@ -34,21 +34,25 @@ def retrieval_gate(hits: list[Hit], threshold: float) -> Verdict:
     return Verdict(True, round(top, 3), "retrieval confident")
 
 
-def lexical_support(answer: str, hits: list[Hit], min_support: float = 0.6) -> Verdict:
+def lexical_support(answer: str, hits: list[Hit], min_support: float = 0.6,
+                    tool_outcomes: str = "") -> Verdict:
     ctx = set(_W.findall(" ".join(h.chunk.text for h in hits).lower()))
+    if tool_outcomes.strip():
+        ctx.update(_W.findall(tool_outcomes.lower()))
     words = [w for w in _W.findall(answer.lower()) if len(w) > 3]
     if not words:
         return Verdict(False, 0.0, "empty answer")
     support = sum(w in ctx for w in words) / len(words)
     ok = support >= min_support
+    source = "policy text and tool outcomes" if tool_outcomes.strip() else "policy text"
     return Verdict(ok, round(support, 3),
-                   "answer supported by policy text" if ok else "answer not supported by policy text")
+                   f"answer supported by {source}" if ok else f"answer not supported by {source}")
 
 
 async def grounding_check(answer: str, hits: list[Hit], llm: object | None = None,
                           trace: Trace | None = None, use_judge: bool = False,
-                          min_support: float = 0.6) -> Verdict:
-    lex = lexical_support(answer, hits, min_support)
+                          min_support: float = 0.6, tool_outcomes: str = "") -> Verdict:
+    lex = lexical_support(answer, hits, min_support, tool_outcomes=tool_outcomes)
     if not lex.ok or not use_judge or llm is None:
         suffix = "" if use_judge else " (LLM judge skipped in mock mode)"
         return Verdict(lex.ok, lex.score, lex.reason + (suffix if lex.ok else ""))
@@ -56,8 +60,12 @@ async def grounding_check(answer: str, hits: list[Hit], llm: object | None = Non
 
     span = trace.span("grounding_judge", "llm") if trace else None
     context = "\n\n".join(h.chunk.text for h in hits)
+    outcomes = tool_outcomes.strip() or "none"
     try:
-        res: LLMResult = await llm.generate(JUDGE_SYSTEM, f"ANSWER:\n{answer}\n\nCONTEXT:\n{context}")  # type: ignore[attr-defined]
+        res: LLMResult = await llm.generate(  # type: ignore[attr-defined]
+            JUDGE_SYSTEM,
+            f"ANSWER:\n{answer}\n\nTOOL OUTCOMES:\n{outcomes}\n\nCONTEXT:\n{context}",
+        )
     except LLMError:
         if span:
             span.finish(error="judge unavailable")
