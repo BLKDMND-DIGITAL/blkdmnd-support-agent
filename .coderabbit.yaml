@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+tone_instructions: "Be direct and concise. Prioritise correctness, security, typing, and resilience."
+reviews:
+  profile: assertive
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+  auto_review:
+    enabled: true          # note: public repos with <10 stars still need "@coderabbitai review"
+    drafts: false
+    base_branches: ["main"]
+  path_filters:
+    - "!**/package-lock.json"
+    - "!**/*.lock"
+    - "!apps/api/data/**"
+  path_instructions:
+    - path: "apps/api/app/**/*.py"
+      instructions: "Check typing (mypy strict-friendly), timeouts/retries on all external calls, no secrets in code or logs, and that tool side effects stay mocked."
+    - path: "apps/api/app/agent/**"
+      instructions: "Verify the loop has a max-step cap, every tool call emits start/complete status events, and low-confidence paths route to escalation."
+    - path: "apps/web/**/*.{ts,tsx}"
+      instructions: "Check SSE/WebSocket cleanup, error/429/timeout UI states, accessibility, and that no API keys are exposed to the client."
+  tools:
+    gitleaks:
+      enabled: true
+    ruff:
+      enabled: true
+    eslint:
+      enabled: true
+chat:
+  auto_reply: true

@@ -1,0 +1,3 @@
+title = "blkdmnd-support-agent gitleaks config"
+[extend]
+useDefault = true

@@ -1,0 +1,14 @@
+# Keeps the free Render API awake (and the free Supabase project active) during demo windows.
+# Disabled by default: run it manually, or uncomment the schedule while a demo is live.
+# Free on public repos. Set the repo variable API_URL (e.g. https://blkdmnd-support-agent-api.onrender.com).
+name: keep-warm
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: "*/10 12-23 * * *"   # every 10 min, 7am-7pm ET (UTC-5)
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS --max-time 90 "${{ vars.API_URL }}/health?deep=1"

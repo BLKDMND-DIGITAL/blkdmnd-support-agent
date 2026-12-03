@@ -1,0 +1,25 @@
+{
+  "note": "Hand-labeled queries for tuning the retrieval threshold. in_scope=true means the fictional Halo Storage policies cover it.",
+  "cases": [
+    {"q": "what is the refund limit for the pro tier", "in_scope": true},
+    {"q": "how long do refunds take to reach my card", "in_scope": true},
+    {"q": "can I get a refund if my contract is past due", "in_scope": true},
+    {"q": "what does the enterprise plan include", "in_scope": true},
+    {"q": "how much storage comes with basic", "in_scope": true},
+    {"q": "my files stopped syncing", "in_scope": true},
+    {"q": "I can't sign in to my account", "in_scope": true},
+    {"q": "how long are deleted files kept in the trash", "in_scope": true},
+    {"q": "can I upgrade from pro to enterprise", "in_scope": true},
+    {"q": "how do I change the email on my account", "in_scope": true},
+    {"q": "I see suspicious sign-ins on my account", "in_scope": true},
+    {"q": "who won the football game last night", "in_scope": false},
+    {"q": "what's the weather in Paris tomorrow", "in_scope": false},
+    {"q": "write me a poem about cats", "in_scope": false},
+    {"q": "what is the capital of Australia", "in_scope": false},
+    {"q": "recommend a good pizza place nearby", "in_scope": false},
+    {"q": "tell me a joke", "in_scope": false},
+    {"q": "how do I bake sourdough bread", "in_scope": false},
+    {"q": "what stocks should I buy", "in_scope": false},
+    {"q": "translate hello into japanese", "in_scope": false}
+  ]
+}
