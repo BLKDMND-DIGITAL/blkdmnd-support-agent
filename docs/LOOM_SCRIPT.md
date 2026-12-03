@@ -78,6 +78,8 @@ If I talk over it… it stops. That's barge-in on both ends: the browser cuts pl
 **Say:**
 The web app is Next.js: chat over server-sent events, voice over a WebSocket, and this drawer. The backend is FastAPI. A LangGraph loop plans, acts, then answers, asks, or escalates. The planner is swappable — rules in mock mode, Gemini function calling in real mode. Safety rules live in code, not the prompt: policy before answering, no refund without a verified identity, a six-step cap, PINs always redacted. Voice goes through our server so the key stays off the browser and voice can share tools and memory with chat.
 
+The stack is the one I already work in day to day: GitHub for the repo, Vercel for the web app, Supabase for Postgres and pgvector, Gemini for the models, and my own agent workflow for building. This project plugged into that setup rather than needing anything new. I'm not claiming it has run in production for any length of time or had real users; it's a demo with fictional data.
+
 ---
 
 ### 3:28–3:50 · Guardrails
