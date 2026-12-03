@@ -1,4 +1,5 @@
 """Runtime settings. Values come from environment variables only (see .env.example)."""
+import os
 from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -35,6 +36,30 @@ class Settings(BaseSettings):
     @property
     def mock_mode(self) -> bool:
         return not self.gemini_api_key
+
+
+
+_PG_CONNECT_TIMEOUT_DEFAULT = 20
+_PG_CONNECT_TIMEOUT_MIN = 1
+_PG_CONNECT_TIMEOUT_MAX = 120
+
+
+def pg_connect_timeout_s(raw: str | None = None) -> int:
+    """Parse PG_CONNECT_TIMEOUT_S as a positive int (1-120, default 20).
+
+    Raises ValueError on a blank or invalid value. The error names only this
+    setting; it never includes a DSN or other secrets.
+    """
+    if raw is None:
+        raw = os.environ.get("PG_CONNECT_TIMEOUT_S", str(_PG_CONNECT_TIMEOUT_DEFAULT))
+    text = (raw or "").strip()
+    try:
+        n = int(text)
+    except ValueError as exc:
+        raise ValueError("PG_CONNECT_TIMEOUT_S must be an integer between 1 and 120") from exc
+    if n < _PG_CONNECT_TIMEOUT_MIN or n > _PG_CONNECT_TIMEOUT_MAX:
+        raise ValueError("PG_CONNECT_TIMEOUT_S must be an integer between 1 and 120")
+    return n
 
 
 @lru_cache
