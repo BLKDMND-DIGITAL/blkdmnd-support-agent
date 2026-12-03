@@ -6,6 +6,8 @@
 
 > **How this was built:** I designed the architecture, set the constraints and made the calls. AI coding agents wrote most of the code under my direction. The decisions and trade-offs are in [`docs/CASE_STUDY.md`](docs/CASE_STUDY.md).
 
+**Live demo:** [blkdmnd-support-agent-git-doc-bb4819-blkdmnds-projects-c3c9a4c0.vercel.app](https://blkdmnd-support-agent-git-doc-bb4819-blkdmnds-projects-c3c9a4c0.vercel.app) · API: [blkdmnd-support-agent-api.onrender.com](https://blkdmnd-support-agent-api.onrender.com)
+
 ```bash
 scripts/demo.sh   # one command, mock mode, no API keys → http://localhost:3000
 ```
@@ -96,7 +98,7 @@ Mock-mode numbers below are from local runs with no API key. The Gemini rows wer
 | Gemini planner, tools, LLM judge | ✅ Local SSE smokes against the live API (`local_build`). Primary `gemini-3.6-flash` returned 503/429 (high demand / rate limits); the existing fallback `gemini-3.5-flash-lite` answered, with `degraded=true`. Refund chain: verified identity, policy retrieval above 0.55, $25 refund approved (Pro limit $50), LLM judge supported. An out-of-scope sports question escalated immediately. A Pro-plan policy question was judged supported. |
 | Gemini Live voice | ✅ Local `/ws/voice` reached `ready` in `gemini-live` mode (`gemini-2.5-flash-native-audio-preview-12-2025`). A text turn called the shared support agent, the judge supported the Pro-plan answer, and native audio plus a transcript streamed back. Live websockets need API version `v1alpha` or `v1beta` (v1 returns 404). Microphone barge-in against Live was not re-tested in this run. |
 | Hosted API (Render free) | ✅ `https://blkdmnd-support-agent-api.onrender.com`: `/health`, refund chain, out-of-scope escalation, grounded policy answer and a Gemini Live voice `ready` all checked against the hosted URL (`live_verified`). It currently runs with in-memory vector and session stores; the Supabase pgvector path is covered by tests but not yet connected on the hosted instance. The free tier sleeps when idle, so the first request can be slow. |
-| Hosted web (Vercel) | ⚠️ Configured, **not yet deployed** |
+| Hosted web (Vercel) | ✅ Preview (branch `docs/live-demo`, Next.js 15.5.29): https://blkdmnd-support-agent-git-doc-bb4819-blkdmnds-projects-c3c9a4c0.vercel.app. Public (Vercel Authentication off). The production alias `https://blkdmnd-support-agent-blkdmnds-projects-c3c9a4c0.vercel.app` returns 404 until this branch is merged to `main` and production is redeployed. |
 | Speech in mock mode | ⚠️ Speech-to-text and text-to-speech are **stubs**, labeled in the UI. Audio streaming, voice-activity detection and barge-in are real |
 
 ## Run it
