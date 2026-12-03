@@ -3,6 +3,7 @@
 Schema lives in supabase/migrations/0001_pgvector.sql. Cosine distance with an HNSW index;
 tier filtering happens in SQL so only chunks for the caller's tier are ever returned.
 """
+import os
 from collections.abc import Sequence
 
 import numpy as np
@@ -40,7 +41,7 @@ class PgVectorStore:
         from pgvector.psycopg import register_vector
 
         self.embedder = embedder
-        self.conn = psycopg.connect(dsn, autocommit=True, connect_timeout=5)
+        self.conn = psycopg.connect(dsn, autocommit=True, connect_timeout=int(os.environ.get("PG_CONNECT_TIMEOUT_S", "20")))
         self.conn.execute("create extension if not exists vector")
         register_vector(self.conn)
 

@@ -9,6 +9,7 @@ Credentials (customer_id, PIN) live only in the per-session `context` dict on th
 never written to transcripts (user text is redacted before it is stored).
 """
 import json
+import os
 import time
 from collections import OrderedDict
 from dataclasses import asdict, dataclass, field
@@ -80,7 +81,7 @@ class PostgresSessionStore(InMemorySessionStore):
         import psycopg
 
         super().__init__(max_turns=max_turns)
-        self.conn = psycopg.connect(dsn, autocommit=True, connect_timeout=5)
+        self.conn = psycopg.connect(dsn, autocommit=True, connect_timeout=int(os.environ.get("PG_CONNECT_TIMEOUT_S", "20")))
         self.conn.execute(self.DDL)
 
     def append(self, session_id: str, turn: Turn) -> None:
