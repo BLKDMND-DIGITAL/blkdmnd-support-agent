@@ -30,6 +30,8 @@ def test_pg_connect_timeout_error_does_not_echo_dsn() -> None:
         pg_connect_timeout_s("postgresql://user:secret@host/db")
     msg = str(exc.value)
     assert "secret" not in msg and "postgresql" not in msg.lower() and "host" not in msg
-    tb = "".join(traceback.format_exception(exc.type, exc.value, exc.tb))
-    assert "secret" not in tb and "postgresql://" not in tb.lower()
     assert exc.value.__cause__ is None
+    assert exc.value.__suppress_context__ is True
+    # tb=None omits this test's call site, which itself contains the fixture DSN.
+    rendered = "".join(traceback.format_exception(exc.type, exc.value, None))
+    assert "secret" not in rendered and "postgresql://" not in rendered.lower()
