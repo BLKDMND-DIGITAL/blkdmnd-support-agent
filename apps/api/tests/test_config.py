@@ -30,3 +30,7 @@ def test_pg_connect_timeout_error_does_not_echo_dsn() -> None:
         pg_connect_timeout_s("postgresql://user:secret@host/db")
     msg = str(exc.value)
     assert "secret" not in msg and "postgresql" not in msg.lower() and "host" not in msg
+    tb = "".join(traceback.format_exception(exc.type, exc.value, exc.tb))
+    # Also include the __cause__ chain explicitly (format_exception follows it).
+    assert "secret" not in tb and "postgresql://" not in tb.lower()
+    assert exc.value.__cause__ is None

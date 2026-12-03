@@ -55,8 +55,9 @@ def pg_connect_timeout_s(raw: str | None = None) -> int:
     text = (raw or "").strip()
     try:
         n = int(text)
-    except ValueError as exc:
-        raise ValueError("PG_CONNECT_TIMEOUT_S must be an integer between 1 and 120") from exc
+    except ValueError:
+        # from None so a mistaken DSN in the env var cannot appear in the traceback cause.
+        raise ValueError("PG_CONNECT_TIMEOUT_S must be an integer between 1 and 120") from None
     if n < _PG_CONNECT_TIMEOUT_MIN or n > _PG_CONNECT_TIMEOUT_MAX:
         raise ValueError("PG_CONNECT_TIMEOUT_S must be an integer between 1 and 120")
     return n
