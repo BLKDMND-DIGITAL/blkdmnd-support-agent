@@ -3,7 +3,7 @@
 A first-person recording script. Loom's free plan caps videos at **5 minutes**. This is written to land between **4:00 and 4:30** at a normal pace (about 140–150 words/minute). The mock-mode path is **about 4:15**.
 
 **Before you hit record**
-- Start the app from the live demo (https://blkdmnd-support-agent-git-doc-bb4819-blkdmnds-projects-c3c9a4c0.vercel.app) or locally with `scripts/demo.sh`. Do a dry run of every click, then **New session** so the recording starts clean.
+- Start the app from the live demo (https://blkdmnd-support-agent-blkdmnds-projects-c3c9a4c0.vercel.app) or locally with `scripts/demo.sh`. Do a dry run of every click, then **New session** so the recording starts clean.
 - Grant the browser microphone permission beforehand, so the prompt doesn't eat time.
 - The header pill tells you the mode: `API up · mock` or `API up · gemini`.
 - Lines marked **[MOCK]** and **[GEMINI]** are alternatives. Say only the one that matches the pill. If a Gemini beat can't run, use the mock line. Don't invent a result.
