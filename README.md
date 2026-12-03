@@ -6,7 +6,7 @@
 
 > **How this was built:** I designed the architecture, set the constraints and made the calls. AI coding agents wrote most of the code under my direction. The decisions and trade-offs are in [`docs/CASE_STUDY.md`](docs/CASE_STUDY.md).
 
-**Live demo:** [blkdmnd-support-agent-git-doc-bb4819-blkdmnds-projects-c3c9a4c0.vercel.app](https://blkdmnd-support-agent-blkdmnds-projects-c3c9a4c0.vercel.app) · API: [blkdmnd-support-agent-api.onrender.com](https://blkdmnd-support-agent-api.onrender.com)
+**Live demo:** [blkdmnd-support-agent-blkdmnds-projects-c3c9a4c0.vercel.app](https://blkdmnd-support-agent-blkdmnds-projects-c3c9a4c0.vercel.app) · API: [blkdmnd-support-agent-api.onrender.com](https://blkdmnd-support-agent-api.onrender.com)
 
 ```bash
 scripts/demo.sh   # one command, mock mode, no API keys → http://localhost:3000
